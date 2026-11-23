@@ -38,7 +38,7 @@ test('archive renders all posts, filters, navigation, and preview hooks', () => 
 
 function filterHarness(initialUrl = 'https://example.test/archive/') {
 	const element = (dataset = {}) => ({
-		dataset, hidden: false, disabled: false, textContent: '', handlers: {},
+		dataset, hidden: false, disabled: false, textContent: '', handlers: {}, style: {},
 		addEventListener(type, handler) { this.handlers[type] = handler; },
 		setAttribute(name, value) { this[name] = value; },
 		removeAttribute() {},
@@ -49,7 +49,7 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 		tags: JSON.stringify([index % 2 ? 'odd' : 'even']),
 		year: index < 16 ? '2026' : '2025',
 	}));
-	const panel = element();
+	const panel = element({ filterPanelType: 'category' });
 	const clear = element();
 	const previous = element();
 	const next = element();
@@ -61,7 +61,10 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 	const tag = element({ filterType: 'tag', filterValue: 'even' });
 	const trigger = element({ filterTrigger: 'category' });
 	trigger.querySelector = () => element();
+	trigger.rect = { left: 240, top: 100, bottom: 140 };
+	trigger.getBoundingClientRect = () => trigger.rect;
 	const document = {
+		documentElement: {},
 		querySelectorAll(selector) {
 			return ({
 				'[data-archive-filters]': [panel],
@@ -82,6 +85,8 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 	};
 	const window = {
 		location: { href: initialUrl, search: new URL(initialUrl).search },
+		innerWidth: 800, innerHeight: 600,
+		getComputedStyle() { return { fontSize: '16px' }; },
 		addEventListener(type, handler) { this[type] = handler; },
 		history: {
 			pushState(_state, _title, url) {
@@ -97,8 +102,26 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 		document, window, HTMLElement, URL, URLSearchParams,
 	});
 	const click = (button) => panel.handlers.click({ target: { closest: () => button } });
-	return { posts, previous, next, status, label, clear, option, tag, window, click };
+	return { posts, previous, next, status, label, clear, option, tag, window, click, panel, trigger };
 }
+
+test('filter popover stays near its trigger and within the viewport', () => {
+	const { panel, trigger, window } = filterHarness();
+	panel.handlers.beforetoggle({ newState: 'open' });
+	assert.equal(panel.style.left, '240px');
+	assert.equal(panel.style.top, '148px');
+
+	trigger.rect = { left: 750, top: 500, bottom: 540 };
+	window.scroll();
+	assert.equal(panel.style.left, '496px');
+	assert.equal(panel.style.top, '204px');
+
+	panel.handlers.beforetoggle({ newState: 'closed' });
+	trigger.rect = { left: 20, top: 20, bottom: 60 };
+	window.resize();
+	assert.equal(panel.style.left, '496px');
+	assert.equal(panel.style.top, '204px');
+});
 
 test('archive filtering, pagination, and URL history remain in sync', () => {
 	const archive = filterHarness();

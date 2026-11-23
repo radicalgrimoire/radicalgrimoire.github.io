@@ -15,6 +15,21 @@
   const next = document.querySelector("[data-archive-next]");
   const filterTriggers = document.querySelectorAll("[data-filter-trigger]");
   const pageSize = 16;
+  let openPanel = null;
+
+  function positionPanel(panel, trigger) {
+    const rem = parseFloat(window.getComputedStyle(document.documentElement).fontSize);
+    const size = Math.min(18 * rem, window.innerWidth - 2 * rem, window.innerHeight - 2 * rem);
+    const rect = trigger.getBoundingClientRect();
+    const gap = 0.5 * rem;
+    const left = Math.max(rem, Math.min(rect.left, window.innerWidth - size - rem));
+    const below = rect.bottom + gap;
+    const top = below + size <= window.innerHeight - rem
+      ? below
+      : Math.max(rem, Math.min(rect.top - size - gap, window.innerHeight - size - rem));
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
+  }
 
   function render() {
     const params = new URLSearchParams(window.location.search);
@@ -100,11 +115,29 @@
       }
     });
     if (!supportsPopover) panel.removeAttribute("popover");
+    else {
+      const trigger = Array.from(filterTriggers).find(
+        (button) => button.dataset.filterTrigger === panel.dataset.filterPanelType
+      );
+      panel.addEventListener("beforetoggle", (event) => {
+        if (event.newState === "open") {
+          openPanel = { panel, trigger };
+          positionPanel(panel, trigger);
+        } else if (openPanel?.panel === panel) {
+          openPanel = null;
+        }
+      });
+    }
     panel.hidden = false;
   }
 
   if (supportsPopover) {
     for (const trigger of filterTriggers) trigger.hidden = false;
+    const reposition = () => {
+      if (openPanel) positionPanel(openPanel.panel, openPanel.trigger);
+    };
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
   }
   for (const button of clearButtons) button.addEventListener("click", () => setFilter(null));
   previous.addEventListener("click", () => changePage(-1));
