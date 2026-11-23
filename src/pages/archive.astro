@@ -13,7 +13,7 @@ const posts = (await getCollection('posts')).sort(
 <BaseLayout title={`DailyLogs | ${siteConfig.title}`}>
 	<article class="archive-page">
 		<header><h1 tabindex="-1">DailyLogs</h1></header>
-		<div class="archive-mobile-filters"><ArchiveFilters idPrefix="mobile-archive-filters" /></div>
+		<div class="archive-page-filters"><ArchiveFilters idPrefix="archive-page-filters" /></div>
 		<noscript><p>絞り込みとページ送りにはJavaScriptが必要です。すべての記事を表示しています。</p></noscript>
 		<div class="archive-overview">
 			<p class="archive-years" data-archive-years>All years</p>

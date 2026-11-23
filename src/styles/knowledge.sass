@@ -737,8 +737,10 @@ body > header > nav
       outline: 2px solid #2867cc
       outline-offset: 2px
 
-.archive-mobile-filters
+.archive-page-filters
   margin-bottom: 1.5rem
+  [data-filter-trigger="tag"]
+    margin-inline-start: .35rem
 
 .archive-filter-trigger
   padding: .5rem .65rem
@@ -946,57 +948,6 @@ body > header > nav
     font-size: .68rem
     white-space: nowrap
 
-  .sidebar-nav .archive-filters
-    margin: 0 0 .5rem .65rem
-    padding: .25rem 0 .5rem .65rem
-    border-left: 1px solid #52677e
-
-  .sidebar-nav .archive-filter-trigger
-    width: calc(100% - .65rem)
-    margin: .15rem 0 .5rem .65rem
-    border-color: #52677e
-    color: #d3deeb
-    &:hover
-      background: #293d51
-
-  .sidebar-nav .archive-filter-clear
-    margin: .15rem 0 .75rem .65rem
-    color: #a6c8ff
-    &:hover
-      color: #fff
-
-  .sidebar-nav .archive-filters[popover]
-    margin: auto
-    padding: 1rem
-    border: 1px solid #52677e
-
-  @supports (left: anchor(right))
-    .sidebar-nav [data-filter-trigger="category"]
-      anchor-name: --archive-category-trigger
-    .sidebar-nav [data-filter-trigger="tag"]
-      anchor-name: --archive-tag-trigger
-    .sidebar-nav [data-filter-panel-type="category"]
-      position-anchor: --archive-category-trigger
-    .sidebar-nav [data-filter-panel-type="tag"]
-      position-anchor: --archive-tag-trigger
-    .sidebar-nav .archive-filters[popover]
-      inset: auto
-      left: anchor(right)
-      top: string.unquote("clamp(.5rem, anchor(top), max(.5rem, 100vh - 18.5rem))")
-      margin: 0 0 0 .5rem
-
-  .sidebar-nav .archive-filter-label
-    color: #aab9ca
-
-  .sidebar-nav .archive-filter-option
-    color: #d3deeb
-    &:hover, &[aria-pressed="true"]
-      background: #38536d
-      color: #fff
-
-  .archive-mobile-filters
-    display: none
-
   .sidebar-external
     display: flex
     gap: 1rem
@@ -1130,7 +1081,7 @@ html
     color: #a6c8ff
     &:hover
       color: #fff
-  .archive-mobile-filters .archive-filter-option
+  .archive-page-filters .archive-filter-option
     border-color: #52677e
     &:hover, &[aria-pressed="true"]
       background: #38536d

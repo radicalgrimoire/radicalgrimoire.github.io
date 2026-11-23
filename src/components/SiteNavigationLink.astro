@@ -2,7 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import type { NavigationLink } from '../lib/site-config-schema';
 import { categoryDocs, docUrl } from '../lib/docs';
-import ArchiveFilters from './ArchiveFilters.astro';
 import { getCollection } from 'astro:content';
 import { postUrl } from '../lib/posts';
 
@@ -48,7 +47,6 @@ const isSection = variant !== 'mobile' && (
 		</>
 	)}
 </a>
-{variant === 'sidebar' && item.section === 'posts' && isCurrent && <ArchiveFilters idPrefix="sidebar-archive-filters" />}
 {variant === 'sidebar' && item.section === 'documents' && isDocs && (
 	<ul class="sidebar-docs-categories" aria-label="Documents categories">
 		{categories.map((category) => (

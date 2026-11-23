@@ -14,14 +14,23 @@ test('archive renders all posts, filters, navigation, and preview hooks', () => 
 	for (const text of [
 		'<title>DailyLogs | GadgetLogs</title>',
 		'data-filter-status',
-		'sidebar-archive-filters-category',
-		'mobile-archive-filters-tag',
+		'archive-page-filters-category',
+		'archive-page-filters-tag',
 		'data-archive-pagination',
 		'data-archive-reader',
 		'/scripts/archive-filters.js',
 		'/scripts/archive-reader.js',
 		'<noscript>',
 	]) assert.ok(html.includes(text), `Missing ${text}`);
+	const sidebar = html.match(/<nav class="sidebar-nav"[\s\S]*?<\/nav>/)?.[0];
+	const main = html.match(/<main class="site-main"[\s\S]*?<\/main>/)?.[0];
+	assert.ok(sidebar);
+	assert.ok(main);
+	assert.doesNotMatch(sidebar, /data-filter-trigger|data-archive-filters/);
+	for (const type of ['category', 'tag']) {
+		assert.match(main, new RegExp(`data-filter-trigger="${type}"`));
+		assert.match(main, new RegExp(`id="archive-page-filters-${type}"`));
+	}
 	const post = readFileSync('dist/20260817-vs-dragons/index.html', 'utf8');
 	assert.ok(post.includes('href="/archive/"'));
 	assert.ok(post.includes('/scripts/archive-post-preview.js'));
