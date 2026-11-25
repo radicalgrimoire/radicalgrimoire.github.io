@@ -11,7 +11,7 @@ const { doc, category } = Astro.props;
 
 <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
 	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><a href="/documents/">Documents</a></li>
+		<li class="breadcrumb-item"><a href="/documents/">development</a></li>
 		{category && category.id !== doc.id && (
 			<li class="breadcrumb-item"><a href={docUrl(category)}>{category.data.title}</a></li>
 		)}

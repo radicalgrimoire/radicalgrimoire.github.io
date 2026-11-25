@@ -39,7 +39,7 @@ const { Content } = await render(doc);
 				{doc.data.description && <p class="docs-intro">{doc.data.description}</p>}
 			</header>
 			<section class="docs-overview" aria-labelledby="docs-list-heading">
-				<div class="docs-section-label"><h2 id="docs-list-heading">Documents</h2><span>{siblings.length} docs</span></div>
+				<div class="docs-section-label"><h2 id="docs-list-heading">development</h2><span>{siblings.length} docs</span></div>
 				{doc.data.sections.length > 0 ? (
 					<>
 						{groups.filter((group) => group.docs.length > 0).map((group) => (

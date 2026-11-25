@@ -12,7 +12,8 @@ test('archive renders all posts, filters, navigation, and preview hooks', () => 
 		assert.ok(html.includes(`href="/${postPath(post.slice(0, -3))}/"`), `Missing ${post}`);
 	}
 	for (const text of [
-		'<title>DailyLogs | GadgetLogs</title>',
+		'<title>discover | GadgetLogs</title>',
+		'<h1 tabindex="-1">discover</h1>',
 		'data-filter-status',
 		'archive-page-filters-category',
 		'archive-page-filters-tag',
@@ -32,7 +33,7 @@ test('archive renders all posts, filters, navigation, and preview hooks', () => 
 		assert.match(main, new RegExp(`id="archive-page-filters-${type}"`));
 	}
 	const post = readFileSync('dist/20260817-vs-dragons/index.html', 'utf8');
-	assert.ok(post.includes('href="/archive/"'));
+	assert.ok(post.includes('href="/archive/">← discover</a>'));
 	assert.ok(post.includes('/scripts/archive-post-preview.js'));
 });
 

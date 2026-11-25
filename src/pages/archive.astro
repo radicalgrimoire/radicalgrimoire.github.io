@@ -10,9 +10,9 @@ const posts = (await getCollection('posts')).sort(
 );
 ---
 
-<BaseLayout title={`DailyLogs | ${siteConfig.title}`}>
+<BaseLayout title={`discover | ${siteConfig.title}`}>
 	<article class="archive-page">
-		<header><h1 tabindex="-1">DailyLogs</h1></header>
+		<header><h1 tabindex="-1">discover</h1></header>
 		<div class="archive-page-filters"><ArchiveFilters idPrefix="archive-page-filters" /></div>
 		<noscript><p>絞り込みとページ送りにはJavaScriptが必要です。すべての記事を表示しています。</p></noscript>
 		<div class="archive-overview">

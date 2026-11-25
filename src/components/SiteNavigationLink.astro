@@ -48,7 +48,7 @@ const isSection = variant !== 'mobile' && (
 	)}
 </a>
 {variant === 'sidebar' && item.section === 'documents' && isDocs && (
-	<ul class="sidebar-docs-categories" aria-label="Documents categories">
+	<ul class="sidebar-docs-categories" aria-label="development categories">
 		{categories.map((category) => (
 			<li>
 				<a href={docUrl(category)} aria-current={currentDoc?.id === category.id ? 'page' : undefined} class:list={[{ 'is-section': !!currentDoc && currentDoc.id !== category.id && currentDoc.data.categories[0] === category.data.categories[0] }]}>

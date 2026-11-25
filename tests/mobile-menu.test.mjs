@@ -15,8 +15,8 @@ test('mobile navigation retains the configured dropdown and external icon', () =
 	const { desktop, mobile } = navigation('');
 	assert.match(mobile, /<details class="menu-dropdown" name="mobile-navigation"><summary class="dropdown-toggle">Logs<\/summary>/);
 	for (const [url, title, icon, description] of [
-		['/archive/', 'DailyLogs', 'chat-left-text', '日記・ブログ記事'],
-		['/documents/', 'Documents', 'folder2', '資料・読み物'],
+		['/archive/', 'discover', 'chat-left-text', '日記・ブログ記事'],
+		['/documents/', 'development', 'folder2', '資料・読み物'],
 		['/giants-calendar/', 'Giants Calendar', 'calendar3', 'ジャイアンツの試合日程'],
 	]) {
 		const item = [...mobile.matchAll(/<a href="([^"]+)"[^>]*class="dropdown-item[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
@@ -28,6 +28,16 @@ test('mobile navigation retains the configured dropdown and external icon', () =
 	}
 	assert.match(mobile, /<a href="\/about\/"[^>]*>About<\/a>/);
 	assert.match(mobile, /<a href="https:\/\/github\.com\/radicalgrimoire" aria-label="GitHub" title="GitHub"><i class="bi bi-github" aria-hidden="true"><\/i><\/a>/);
+});
+
+test('development labels are consistent across documents pages', () => {
+	const index = readFileSync(join('dist', 'documents', 'index.html'), 'utf8');
+	assert.ok(index.includes('<title>development | GadgetLogs</title>'));
+	assert.ok(index.includes('<h1>development</h1>'));
+	assert.ok(index.includes('aria-label="development categories"'));
+	const category = readFileSync(join('dist', 'perforce', 'index.html'), 'utf8');
+	assert.ok(category.includes('href="/documents/">development</a>'));
+	assert.ok(category.includes('<h2 id="docs-list-heading">development</h2>'));
 });
 
 test('mobile dropdown distinguishes the selected section from the current page', () => {

@@ -26,8 +26,8 @@ navigation:
   - { title: "Home", url: "/", icon: "house" }
   - title: "Logs"
     children:
-      - { title: "DailyLogs", url: "/archive/", icon: "chat-left-text", section: "posts", description: "日記・ブログ記事" }
-      - { title: "Documents", url: "/documents/", icon: "folder2", section: "documents", description: "資料・読み物" }
+      - { title: "discover", url: "/archive/", icon: "chat-left-text", section: "posts", description: "日記・ブログ記事" }
+      - { title: "development", url: "/documents/", icon: "folder2", section: "documents", description: "資料・読み物" }
       - { title: "Giants Calendar", url: "/giants-calendar/", icon: "calendar3", description: "ジャイアンツの試合日程" }
   - { title: "About", url: "/about/", icon: "file-text" }
 
