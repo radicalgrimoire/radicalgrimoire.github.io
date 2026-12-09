@@ -73,72 +73,18 @@ body > header > nav
   font-weight: 700
   margin: 0
 
+.home-notes-heading
+  color: #ffad70
+  font-size: .72rem
+  font-weight: 700
+  letter-spacing: .13em
+  margin: 1.5rem 0 .35rem
+  text-transform: uppercase
+
 .home-intro
   color: #637287
-  margin: .35rem 0 0
+  margin: .35rem 0 .5rem
   text-align: left
-
-.home-tabs
-  display: flex
-  gap: .25rem
-  margin-bottom: 1.25rem
-  border-bottom: 1px solid #354a5b
-  &[hidden]
-    display: none
-  button
-    min-width: 3.25rem
-    min-height: 2.75rem
-    padding: .4rem 1rem
-    border: 0
-    border-bottom: 2px solid transparent
-    background: transparent
-    color: inherit
-    font-weight: 600
-    &:hover
-      background: #eaf0f8
-    &[aria-selected="true"]
-      border-bottom-color: #315fa8
-      color: #315fa8
-    &:focus-visible
-      outline: 2px solid #2867cc
-      outline-offset: 2px
-
-.home-tabs [data-home-tab="articles"], .home-tabs [data-home-tab="calendar"]
-  padding-right: .75rem
-  padding-left: .75rem
-  font-size: 1.1rem
-
-[data-home-panel]
-  touch-action: pan-y
-  view-transition-name: home-panel
-
-:root
-  --home-panel-in-x: 1rem
-  --home-panel-out-x: -1rem
-
-:root[data-home-slide-direction="previous"]
-  --home-panel-in-x: -1rem
-  --home-panel-out-x: 1rem
-
-::view-transition-old(home-panel)
-  animation: home-panel-out .2s ease both
-
-::view-transition-new(home-panel)
-  animation: home-panel-in .2s ease both
-
-@media (prefers-reduced-motion: reduce)
-  ::view-transition-old(home-panel), ::view-transition-new(home-panel)
-    animation: none
-
-@keyframes home-panel-out
-  to
-    opacity: 0
-    transform: translateX(var(--home-panel-out-x))
-
-@keyframes home-panel-in
-  from
-    opacity: 0
-    transform: translateX(var(--home-panel-in-x))
 
 .note-list
   list-style: none
@@ -1023,16 +969,6 @@ html
     color: #a6c8ff
   .home-intro
     color: #aab9ca
-  .home-tabs
-    border-color: #405165
-  .home-tabs button
-    &:hover
-      background: #293747
-    &[aria-selected="true"]
-      border-bottom-color: #a6c8ff
-      color: #a6c8ff
-    &:focus-visible
-      outline-color: #a6c8ff
   .home-pagination a
     color: #a6c8ff
   .note-taxonomies span

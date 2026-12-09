@@ -4,7 +4,6 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runInNewContext } from 'node:vm';
 import { parse } from 'yaml';
 import { contentUpdateHistory } from '../src/lib/update-history.ts';
 import { postPath } from './post-paths.mjs';
@@ -65,11 +64,20 @@ test('home shows the configured number of latest posts with their update dates',
 		.filter((match) => !/\shidden(?:\s|=|$)/.test(match[1]))
 		.map((match) => match[2]);
 	assert.equal(items.length, Math.min(limit, expected.length));
+	assert.ok(html.includes('<h1 id="dashboard-title">Dashboard</h1>'));
+	assert.ok(html.includes('<h2 id="latest-notes" class="home-notes-heading">Latest Notes</h2>'));
+	assert.ok(html.includes('<span class="giants-calendar-label">GIANTS SCHEDULE</span>'));
+	assert.ok(html.includes('<h2 id="giants-calendar-month"></h2>'));
 	assert.ok(html.includes(`記事の最新${limit}件を更新順に表示しています。`));
-	assert.ok(html.includes('role="tablist" aria-label="トップページの表示"'));
-	assert.ok(html.includes('aria-label="G-Cal"'));
+	assert.ok(html.includes('id="giants-calendar"'));
 	assert.ok(html.includes('data-calendar-mode="week"'));
 	assert.ok(html.includes('src="/scripts/giants-calendar.js"'));
+	assert.ok(!html.includes('home-filters.js'));
+	assert.ok(!html.includes('role="tablist"'));
+	assert.ok(!html.includes('role="tabpanel"'));
+	assert.ok(html.indexOf('id="dashboard-title"') < html.indexOf('id="giants-calendar"'));
+	assert.ok(html.indexOf('id="giants-calendar"') < html.indexOf('id="latest-notes"'));
+	assert.ok(html.indexOf('id="latest-notes"') < html.indexOf('<ol class="note-list"'));
 	for (const [index, item] of items.entries()) {
 		assert.ok(item.includes(`href="${expected[index].url}"`), expected[index].path);
 		assert.ok(item.includes(`datetime="${expected[index].date}"`), expected[index].path);
@@ -86,83 +94,5 @@ test('home shows the configured number of latest posts with their update dates',
 	for (const [index, item] of expected.slice(0, limit).entries()) {
 		assert.ok(rendered[index][2].includes(`href="${item.url}"`), item.path);
 	}
-});
-
-test('home tabs switch panels and support keyboard navigation', () => {
-	const html = readFileSync('dist/index.html', 'utf8');
-	const buttons = ['articles', 'calendar'].map((name) => ({
-		dataset: { homeTab: name },
-		focused: false,
-		addEventListener(type, handler) { this[type] = handler; },
-		setAttribute(name, value) { this[name] = value; },
-		getAttribute(name) { return this[name]; },
-		focus() { this.focused = true; },
-	}));
-	const panels = ['articles', 'calendar'].map((name, index) => ({
-		dataset: { homePanel: name }, hidden: index > 0,
-		addEventListener(type, handler) { this[type] = handler; },
-	}));
-	const tabs = { hidden: true, querySelectorAll: () => buttons };
-	const document = {
-		querySelector: () => tabs,
-		querySelectorAll: () => panels,
-	};
-	runInNewContext(readFileSync('public/scripts/home-filters.js', 'utf8'), { document });
-	assert.equal(tabs.hidden, false);
-	buttons[1].click();
-	assert.deepEqual(panels.map((panel) => panel.hidden), [true, false]);
-	assert.equal(buttons[1]['aria-selected'], 'true');
-	assert.equal(buttons[0]['aria-selected'], 'false');
-	buttons[1].keydown({ key: 'ArrowLeft', preventDefault() { this.prevented = true; } });
-	assert.deepEqual(panels.map((panel) => panel.hidden), [false, true]);
-	assert.equal(buttons[0].focused, true);
-	assert.equal(buttons[0].tabIndex, 0);
-	const target = { closest: () => null };
-	panels[0].touchstart({ touches: [{ clientX: 300, clientY: 100 }], target });
-	const swipeToCalendar = {
-		touches: [{ clientX: 210, clientY: 105 }], target, cancelable: true,
-		preventDefault() { this.defaultPrevented = true; },
-	};
-	panels[0].touchmove(swipeToCalendar);
-	assert.deepEqual(panels.map((panel) => panel.hidden), [true, false]);
-	assert.equal(swipeToCalendar.defaultPrevented, true);
-	panels[1].touchstart({ touches: [{ clientX: 210, clientY: 100 }], target });
-	const verticalScroll = {
-		touches: [{ clientX: 195, clientY: 180 }], target, cancelable: true,
-		preventDefault() { this.defaultPrevented = true; },
-	};
-	panels[1].touchmove(verticalScroll);
-	assert.deepEqual(panels.map((panel) => panel.hidden), [true, false]);
-	assert.equal(verticalScroll.defaultPrevented, undefined);
-	assert.match(html, /data-home-tabs hidden/);
 	assert.match(html, /class="note-category archive-color-(?:configured-\d+|other)"/);
-});
-
-test('home tab transitions slide according to the selected tab order', () => {
-	const buttons = ['articles', 'calendar'].map((name) => ({
-		dataset: { homeTab: name },
-		addEventListener(type, handler) { this[type] = handler; },
-		setAttribute(name, value) { this[name] = value; },
-		getAttribute(name) { return this[name]; },
-	}));
-	const panels = ['articles', 'calendar'].map((name, index) => ({
-		dataset: { homePanel: name }, hidden: index > 0,
-		addEventListener(type, handler) { this[type] = handler; },
-	}));
-	const tabs = { hidden: true, querySelectorAll: () => buttons };
-	const directions = [];
-	const document = {
-		documentElement: { dataset: {} },
-		querySelector: () => tabs,
-		querySelectorAll: () => panels,
-		startViewTransition(update) {
-			directions.push(this.documentElement.dataset.homeSlideDirection);
-			update();
-		},
-	};
-	runInNewContext(readFileSync('public/scripts/home-filters.js', 'utf8'), { document });
-	buttons[1].click();
-	buttons[0].click();
-	assert.deepEqual(directions, ['next', 'previous']);
-	assert.deepEqual(panels.map((panel) => panel.hidden), [false, true]);
 });
