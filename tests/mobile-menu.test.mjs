@@ -36,7 +36,7 @@ test('development labels are consistent across documents pages', () => {
 	assert.ok(index.includes('<h1>development</h1>'));
 	assert.ok(index.includes('aria-label="development categories"'));
 	const category = readFileSync(join('dist', 'perforce', 'index.html'), 'utf8');
-	assert.ok(category.includes('href="/documents/">development</a>'));
+	assert.match(category, /<a href="\/documents\/"[^>]*>development<\/a>/);
 	assert.ok(category.includes('<h2 id="docs-list-heading">development</h2>'));
 });
 

@@ -77,8 +77,8 @@ test('pages without SNS embeds do not load the embed loader', () => {
 
 test('Instagram frames can shrink below the provider minimum width', () => {
 	const html = builtPage('test/social-embeds');
-	const stylesheet = html.match(/href="\/(_astro\/[^"]+\.css)"/);
-	assert.ok(stylesheet, 'Missing generated stylesheet');
-	const css = readFileSync(join('dist', stylesheet[1]), 'utf8');
+	const stylesheets = [...html.matchAll(/href="\/(_astro\/[^"]+\.css)"/g)];
+	assert.ok(stylesheets.length, 'Missing generated stylesheet');
+	const css = stylesheets.map((stylesheet) => readFileSync(join('dist', stylesheet[1]), 'utf8')).join('\n');
 	assert.match(css, /iframe\.instagram-media\{[^}]*min-width:min\(326px,100%\)!important;[^}]*max-width:100%!important/);
 });
