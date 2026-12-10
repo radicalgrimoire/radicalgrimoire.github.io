@@ -68,6 +68,18 @@ test('document listings and breadcrumbs use canonical category paths', () => {
 	assert.ok(page('/test/').includes('href="/test/github-alert-blocks/"'));
 });
 
+test('EDS lab is listed and renders its static and interactive samples only on its own page', () => {
+	assert.ok(page('/test/').includes('href="/test/eds-lab/"'));
+	const html = page('/test/eds-lab/');
+	for (const section of ['eds-display', 'eds-input', 'eds-navigation', 'eds-foundations']) {
+		assert.ok(html.includes(`href="#${section}"`), section);
+		assert.ok(html.includes(`id="${section}"`), section);
+	}
+	assert.match(html, /<astro-island[^>]*client="visible"[^>]*>/);
+	assert.ok(html.includes('入力・操作のサンプルを試すには JavaScript が必要です。'));
+	assert.doesNotMatch(page('/test/github-alert-blocks/'), /id="eds-display"/);
+});
+
 test('category indexes are listed alphabetically and keep their index layout', () => {
 	const categories = ['/lore/', '/nsfw-ish/', '/perforce/', '/test/'];
 	const html = page('/documents/');

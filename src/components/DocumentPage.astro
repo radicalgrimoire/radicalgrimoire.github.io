@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import DocsBreadcrumbs from './DocsBreadcrumbs.astro';
 import DocsList from './DocsList.astro';
 import ImageLightbox from './ImageLightbox';
+import EDSLab from './eds-lab/EDSLab.astro';
 import { hasContentImages } from '../lib/content-images';
 import { categoryDocs, docUrl, isCategoryIndex } from '../lib/docs';
 import { siteConfig } from '../lib/site-config';
@@ -70,6 +71,7 @@ const { Content } = await render(doc);
 			</header>
 			<div class="post-content">
 				<Content />
+				{doc.id === 'test/eds-lab' && <EDSLab />}
 			</div>
 			{(hasContentImages(doc.body) || hasContentImages(doc.rendered?.html)) && <ImageLightbox client:idle />}
 			{(previous || next) && (

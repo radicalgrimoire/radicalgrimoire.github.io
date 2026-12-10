@@ -1,0 +1,19 @@
+---
+import DisplaySamples from './DisplaySamples';
+import InteractiveSamples from './InteractiveSamples';
+import './eds-lab.css';
+---
+
+<div class="eds-lab">
+	<p>Epic Design System の部品を、現在のサイトのテーマで見て試せます。</p>
+	<nav class="eds-lab-nav" aria-label="サンプルの分類">
+		<a href="#eds-display">表示・フィードバック</a>
+		<a href="#eds-input">入力・操作</a>
+		<a href="#eds-navigation">ナビゲーション</a>
+		<a href="#eds-foundations">トークン・アイコン</a>
+	</nav>
+	<DisplaySamples />
+	<InteractiveSamples client:visible />
+	<noscript><p>入力・操作のサンプルを試すには JavaScript が必要です。</p></noscript>
+	<p>EDSProvider はテーマ設定用、Icon は個別のアイコンの基盤、VisuallyHidden は視覚的に非表示にするための部品です。Box は非推奨、BaseButton・BaseComboBox・BaseTable は装飾前の基盤のため、それぞれ独立した表示例は省略しています。</p>
+</div>
