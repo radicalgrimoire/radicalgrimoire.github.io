@@ -2,18 +2,26 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { dateParts } from '../lib/dates';
+import { docUrl } from '../lib/docs';
 import { categoryColor, postUrl } from '../lib/posts';
 import { siteConfig } from '../lib/site-config';
 import { contentUpdateHistory } from '../lib/update-history';
 import '../styles/giants-calendar.css';
 
-const posts = await getCollection('posts');
+const [posts, docs] = await Promise.all([getCollection('posts'), getCollection('docs')]);
 const history = contentUpdateHistory();
 const limit = siteConfig.latest_notes_count;
-const items = posts.map((post) => ({
-	path: post.filePath, id: post.id, title: post.data.title, url: postUrl(post),
-	type: 'Posts' as const, categories: post.data.categories, tags: post.data.tags,
-})).flatMap((item) => {
+const items = [
+	...posts.map((post) => ({
+		path: post.filePath, id: post.id, title: post.data.title, url: postUrl(post),
+		type: 'Posts', categories: post.data.categories, tags: post.data.tags,
+	})),
+	...docs.map((doc) => ({
+		path: doc.filePath, id: doc.id, title: doc.data.title, url: docUrl(doc),
+		type: doc.id === 'test' || doc.id.startsWith('test/') ? 'Test' : 'Docs',
+		categories: doc.data.categories, tags: [],
+	})),
+].flatMap((item) => {
 	if (!item.path) throw new Error(`Missing source path for ${item.type} "${item.id}"`);
 	const date = history.get(item.path.replaceAll('\\', '/'));
 	if (!date) {
@@ -22,7 +30,7 @@ const items = posts.map((post) => ({
 	}
 	return [{ ...item, path: item.path, date }];
 }).sort((a, b) => b.date.getTime() - a.date.getTime() || a.path.localeCompare(b.path));
-const recentItems = items.filter((item) => item.type === 'Posts').slice(0, limit);
+const recentItems = items.slice(0, limit);
 ---
 
 <BaseLayout title={siteConfig.title}>
@@ -67,8 +75,8 @@ const recentItems = items.filter((item) => item.type === 'Posts').slice(0, limit
 			<noscript><p>日程の表示には JavaScript が必要です。</p></noscript>
 		</div>
 		<h2 id="latest-notes" class="home-notes-heading">Latest Notes</h2>
-		<p class="home-intro">記事の最新{limit}件を更新順に表示しています。</p>
-		<ol class="note-list" role="list" aria-label="記事の更新一覧">
+		<p class="home-intro">記事と資料の最新{limit}件を更新順に表示しています。</p>
+		<ol class="note-list" role="list" aria-label="記事と資料の更新一覧">
 			{recentItems.map((item) => {
 				const parts = dateParts({ id: item.id, data: { date: item.date } }, siteConfig.timezone);
 				return (
@@ -82,7 +90,7 @@ const recentItems = items.filter((item) => item.type === 'Posts').slice(0, limit
 							<span class="note-content">
 								<span class="note-title">{item.title}</span>
 								<span class="note-taxonomies">
-									<span class="note-type">Posts</span>
+									<span class="note-type">{item.type}</span>
 									{item.categories.map((category) => <span class:list={['note-category', `archive-color-${categoryColor([category])}`]}>{category}</span>)}
 									{item.tags.map((tag) => <span>#{tag}</span>)}
 								</span>

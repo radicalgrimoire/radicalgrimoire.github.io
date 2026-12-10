@@ -27,10 +27,11 @@ npm run dev
 ```
 
 Open the local URL shown in the terminal (normally `http://localhost:4321/`).
-Stop the server with `Ctrl+C`. The home page orders entries by Git commit
-time, so uncommitted changes do not affect that order and new files without
-Git history are omitted. Set `latest_notes_count` in `site.config.yml` to a
-positive integer to control how many recent items appear in each home filter.
+Stop the server with `Ctrl+C`. The home page orders posts and documents,
+including test documents, by Git commit time, so uncommitted changes do not
+affect that order and new files without Git history are omitted. Set
+`latest_notes_count` in `site.config.yml` to a positive integer to control how
+many recent items appear on the home page.
 The site uses a dark theme regardless of the device's color scheme.
 Epic Design System supplies the document breadcrumbs, archive tags and
 pagination, and shared design tokens. The archive's filtering and pagination

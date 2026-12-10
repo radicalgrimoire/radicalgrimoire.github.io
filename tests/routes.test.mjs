@@ -68,6 +68,10 @@ test('document listings and breadcrumbs use canonical category paths', () => {
 	assert.ok(page('/test/').includes('href="/test/github-alert-blocks/"'));
 });
 
+test('the removed mail test form has no generated route', () => {
+	assert.equal(existsSync(join('dist', 'test', 'mail', 'index.html')), false);
+});
+
 test('EDS lab is listed and renders its static and interactive samples only on its own page', () => {
 	assert.ok(page('/test/').includes('href="/test/eds-lab/"'));
 	const html = page('/test/eds-lab/');

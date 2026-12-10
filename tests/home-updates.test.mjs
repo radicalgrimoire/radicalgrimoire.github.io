@@ -44,17 +44,24 @@ test('Git history records the latest content commit, including renames', (t) => 
 	assert.throws(() => contentUpdateHistory(cwd), /Full Git history is required/);
 });
 
-test('home shows the configured number of latest posts with their update dates', () => {
+test('home shows the configured number of latest posts and documents with their update dates', () => {
 	const files = execFileSync('git', ['ls-files', '-z', '--', 'src/content/posts'], {
 		encoding: 'utf8',
 	}).split('\0').filter((path) => path.endsWith('.md'));
+	files.push(...execFileSync('git', ['ls-files', '-z', '--', 'src/content/docs'], {
+		encoding: 'utf8',
+	}).split('\0').filter((path) => path.endsWith('.md')));
 	const expected = files.map((path) => {
 		const timestamp = execFileSync('git', ['log', '-1', '--format=%ct', '--', path], {
 			encoding: 'utf8',
 		}).trim();
 		assert.ok(timestamp, `Missing Git history for ${path}`);
-		const id = path.replace(/^src\/content\/posts\//, '').replace(/\.md$/, '');
-		return { path, url: `/${postPath(id)}/`, type: 'Posts', date: new Date(Number(timestamp) * 1000).toISOString() };
+		const isPost = path.startsWith('src/content/posts/');
+		const id = path.replace(/^src\/content\/(?:posts|docs)\//, '').replace(/\.md$/, '');
+		const docId = id.replace(/\/index$/, '');
+		const url = isPost ? `/${postPath(id)}/` : `/${docId}/`;
+		const type = isPost ? 'Posts' : docId === 'test' || docId.startsWith('test/') ? 'Test' : 'Docs';
+		return { path, url, type, date: new Date(Number(timestamp) * 1000).toISOString() };
 	}).sort((a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path));
 
 	const html = readFileSync('dist/index.html', 'utf8');
@@ -68,7 +75,7 @@ test('home shows the configured number of latest posts with their update dates',
 	assert.ok(html.includes('<h2 id="latest-notes" class="home-notes-heading">Latest Notes</h2>'));
 	assert.ok(html.includes('<span class="giants-calendar-label">GIANTS SCHEDULE</span>'));
 	assert.ok(html.includes('<h2 id="giants-calendar-month"></h2>'));
-	assert.ok(html.includes(`記事の最新${limit}件を更新順に表示しています。`));
+	assert.ok(html.includes(`記事と資料の最新${limit}件を更新順に表示しています。`));
 	assert.ok(html.includes('id="giants-calendar"'));
 	assert.ok(html.includes('data-calendar-mode="week"'));
 	assert.ok(html.includes('src="/scripts/giants-calendar.js"'));
