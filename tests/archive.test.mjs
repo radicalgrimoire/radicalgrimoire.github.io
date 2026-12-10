@@ -32,6 +32,10 @@ test('archive renders all posts, filters, navigation, and preview hooks', () => 
 		assert.match(main, new RegExp(`data-filter-trigger="${type}"`));
 		assert.match(main, new RegExp(`id="archive-page-filters-${type}"`));
 	}
+	assert.match(main, /class="[^"]*archive-category archive-color-configured-\d+[^"]*"[^>]*><span[^>]*>baseball<\/span>/);
+	assert.match(main, /data-archive-pagination[^>]*hidden/);
+	assert.match(main, /aria-label="Archive pagination"/);
+	assert.doesNotMatch(main, /<li[^>]*data-archive-post[^>]*\shidden(?:\s|>)/);
 	const post = readFileSync('dist/20260817-vs-dragons/index.html', 'utf8');
 	assert.ok(post.includes('href="/archive/">← discover</a>'));
 	assert.ok(post.includes('/scripts/archive-post-preview.js'));
@@ -52,12 +56,9 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 	}));
 	const panel = element({ filterPanelType: 'category' });
 	const clear = element();
-	const previous = element();
-	const next = element();
 	const status = element();
 	const years = element();
 	const pagination = element();
-	const label = element();
 	const option = element({ filterType: 'category', filterValue: 'baseball' });
 	const tag = element({ filterType: 'tag', filterValue: 'even' });
 	const trigger = element({ filterTrigger: 'category' });
@@ -78,8 +79,7 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 		querySelector(selector) {
 			return ({
 				'[data-filter-status]': status, '[data-archive-years]': years,
-				'[data-archive-pagination]': pagination, '[data-archive-page]': label,
-				'[data-archive-previous]': previous, '[data-archive-next]': next,
+				'[data-archive-pagination]': pagination,
 				'.archive-page': { scrollIntoView() {} },
 			})[selector];
 		},
@@ -89,6 +89,7 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 		innerWidth: 800, innerHeight: 600,
 		getComputedStyle() { return { fontSize: '16px' }; },
 		addEventListener(type, handler) { this[type] = handler; },
+		dispatchEvent(event) { this[event.type]?.(event); },
 		history: {
 			pushState(_state, _title, url) {
 				window.location.href = String(url);
@@ -99,11 +100,14 @@ function filterHarness(initialUrl = 'https://example.test/archive/') {
 	class HTMLElement {
 		showPopover() {}
 	}
+	class Event {
+		constructor(type) { this.type = type; }
+	}
 	runInNewContext(readFileSync('public/scripts/archive-filters.js', 'utf8'), {
-		document, window, HTMLElement, URL, URLSearchParams,
+		document, window, HTMLElement, Event, URL, URLSearchParams,
 	});
 	const click = (button) => panel.handlers.click({ target: { closest: () => button } });
-	return { posts, previous, next, status, label, clear, option, tag, window, click, panel, trigger };
+	return { posts, pagination, status, clear, option, tag, window, click, panel, trigger };
 }
 
 test('filter popover stays near its trigger and within the viewport', () => {
@@ -128,14 +132,19 @@ test('archive filtering, pagination, and URL history remain in sync', () => {
 	const archive = filterHarness();
 	const visible = () => archive.posts.filter((post) => !post.hidden).length;
 	assert.equal(visible(), 16);
-	assert.equal(archive.label.textContent, '1 / 2');
-	archive.next.handlers.click();
+	assert.equal(archive.pagination.dataset.page, '1');
+	assert.equal(archive.pagination.dataset.count, '2');
+	archive.window.dispatchEvent({ type: 'archive-pagination-change', detail: 2 });
 	assert.equal(visible(), 9);
-	assert.equal(archive.label.textContent, '2 / 2');
+	assert.equal(archive.pagination.dataset.page, '2');
+	assert.equal(new URL(archive.window.location.href).searchParams.get('page'), '2');
+	archive.window.dispatchEvent({ type: 'archive-pagination-change', detail: 3 });
+	assert.equal(archive.pagination.dataset.page, '2');
 	assert.equal(new URL(archive.window.location.href).searchParams.get('page'), '2');
 	archive.click(archive.option);
 	assert.equal(visible(), 10);
-	assert.equal(archive.label.textContent, '1 / 1');
+	assert.equal(archive.pagination.dataset.page, '1');
+	assert.equal(archive.pagination.dataset.count, '1');
 	assert.equal(archive.option['aria-pressed'], 'true');
 	assert.equal(new URL(archive.window.location.href).searchParams.has('page'), false);
 	archive.click(archive.tag);
@@ -147,5 +156,6 @@ test('archive filtering, pagination, and URL history remain in sync', () => {
 	archive.window.location.search = '?category=unknown&page=999';
 	archive.window.popstate();
 	assert.equal(visible(), 0);
-	assert.equal(archive.label.textContent, '1 / 1');
+	assert.equal(archive.pagination.dataset.page, '1');
+	assert.equal(archive.pagination.dataset.count, '1');
 });

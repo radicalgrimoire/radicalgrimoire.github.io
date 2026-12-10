@@ -10,9 +10,6 @@
   }));
   const years = document.querySelector("[data-archive-years]");
   const pagination = document.querySelector("[data-archive-pagination]");
-  const pageLabel = document.querySelector("[data-archive-page]");
-  const previous = document.querySelector("[data-archive-previous]");
-  const next = document.querySelector("[data-archive-next]");
   const filterTriggers = document.querySelectorAll("[data-filter-trigger]");
   const pageSize = 16;
   let openPanel = null;
@@ -55,9 +52,9 @@
       ? `${visibleYears[0]} – ${visibleYears[visibleYears.length - 1]}`
       : visibleYears[0] || "No results";
     pagination.hidden = matches.length <= pageSize;
-    previous.disabled = page === 1;
-    next.disabled = page === totalPages;
-    pageLabel.textContent = `${page} / ${totalPages}`;
+    pagination.dataset.page = String(page);
+    pagination.dataset.count = String(totalPages);
+    window.dispatchEvent(new Event("archive-pagination-update"));
 
     for (const button of document.querySelectorAll("[data-filter-type]")) {
       const selected = button.dataset.filterType === "category" ? categories : tags;
@@ -97,10 +94,11 @@
     render();
   }
 
-  function changePage(direction) {
+  function changePage(page) {
+    const totalPages = Number(pagination.dataset.count);
+    if (!Number.isSafeInteger(page) || page < 1 || page > totalPages || page === Number(pagination.dataset.page)) return;
     const url = new URL(window.location.href);
-    const currentPage = Number(pageLabel.textContent.split(" / ")[0]);
-    url.searchParams.set("page", String(currentPage + direction));
+    url.searchParams.set("page", String(page));
     window.history.pushState(null, "", url);
     render();
     document.querySelector(".archive-page").scrollIntoView();
@@ -140,8 +138,7 @@
     window.addEventListener("scroll", reposition, true);
   }
   for (const button of clearButtons) button.addEventListener("click", () => setFilter(null));
-  previous.addEventListener("click", () => changePage(-1));
-  next.addEventListener("click", () => changePage(1));
+  window.addEventListener("archive-pagination-change", (event) => changePage(event.detail));
   window.addEventListener("popstate", render);
   render();
 })();

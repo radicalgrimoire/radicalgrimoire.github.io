@@ -60,8 +60,11 @@ test('document listings and breadcrumbs use canonical category paths', () => {
 	assert.ok(page('/documents/').includes('href="/perforce/"'));
 	assert.ok(page('/perforce/').includes('href="/perforce/configure-p4v/"'));
 	const html = page('/perforce/configure-p4v/');
-	assert.ok(html.includes('href="/documents/"'));
-	assert.ok(html.includes('href="/perforce/"'));
+	const breadcrumbs = html.match(/<nav[^>]*aria-label="Breadcrumb"[\s\S]*?<\/nav>/)?.[0];
+	assert.ok(breadcrumbs);
+	assert.ok(breadcrumbs.includes('href="/documents/"'));
+	assert.ok(breadcrumbs.includes('href="/perforce/"'));
+	assert.match(breadcrumbs, /aria-current="page"[^>]*>P4V の設定/);
 	assert.ok(page('/test/').includes('href="/test/github-alert-blocks/"'));
 });
 

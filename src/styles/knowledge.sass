@@ -11,7 +11,7 @@ body
   min-width: 0
   box-shadow: none
   background: #1c232c
-  color: #e4eaf2
+  color: var(--color-foreground-primary)
 
 .site-title-accent
   color: #70b4ff
@@ -53,13 +53,13 @@ body > header > nav
 .site-main > article, .home-list
   max-width: 64rem
   margin: 0 auto
-  padding: 2rem 1.5rem
+  padding: 2rem var(--size-dimension-24)
 
 .site-main > article
   max-width: 56rem
 
 .site-main > article > header
-  margin-bottom: 2rem
+  margin-bottom: var(--size-dimension-32)
 
 .home-heading
   display: flex
@@ -650,7 +650,7 @@ body > header > nav
 .archive-card-categories
   margin-top: auto
 
-.archive-category
+.archive-card-categories .archive-category
   padding: .12rem .4rem
   border-radius: .25rem
   background: var(--archive-label-background)
@@ -664,24 +664,18 @@ body > header > nav
   font-size: .72rem
   overflow-wrap: anywhere
 
+.archive-card-tags .archive-tag
+  color: inherit
+
 .archive-pagination
-  display: flex
-  justify-content: space-between
-  align-items: center
-  gap: 1rem
   margin-top: 1.5rem
-  font-size: .85rem
-  button
-    padding: .4rem .65rem
-    border: 1px solid #b9c9dc
-    border-radius: .35rem
-    background: transparent
-    color: inherit
-    &:disabled
-      opacity: .5
-    &:focus-visible
-      outline: 2px solid #2867cc
-      outline-offset: 2px
+
+.archive-pagination nav
+  margin: 0
+
+.archive-pagination nav > ul
+  flex-wrap: wrap
+  justify-content: center
 
 .archive-page-filters
   margin-bottom: 1.5rem
@@ -1014,8 +1008,6 @@ html
     border-left-color: var(--archive-accent)
     &:hover, &:focus-visible, &.is-previewing
       border-color: var(--archive-accent)
-  .archive-pagination button
-    border-color: #71859b
   .archive-filter-clear
     color: #a6c8ff
     &:hover

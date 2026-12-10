@@ -5,6 +5,8 @@ import { getCollection } from 'astro:content';
 import { docUrl, isCategoryIndex, sortDocs } from '../lib/docs';
 import { siteConfig } from '../lib/site-config';
 import { categoryColorsCss } from '../lib/site-config-schema';
+import { lowDensityThemeClass } from '@epicgames/eds-react/theme';
+import '@epicgames/eds-tokens/low-density/tokens.css';
 import '../styles/frame.sass';
 import '../styles/knowledge.sass';
 
@@ -41,7 +43,7 @@ const currentDoc = docs.find((doc) => docUrl(doc).replace(/\/$/, '') === Astro.u
 		<title>{title}</title>
 		<style is:inline set:html={categoryColorsCss(siteConfig)} />
 	</head>
-	<body>
+	<body class={lowDensityThemeClass}>
 		<aside class="site-sidebar">
 			<span class="sidebar-title"><SiteTitle /></span>
 			<p class="sidebar-subtitle">{siteConfig.description}</p>

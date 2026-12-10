@@ -32,6 +32,9 @@ time, so uncommitted changes do not affect that order and new files without
 Git history are omitted. Set `latest_notes_count` in `site.config.yml` to a
 positive integer to control how many recent items appear in each home filter.
 The site uses a dark theme regardless of the device's color scheme.
+Epic Design System supplies the document breadcrumbs, archive tags and
+pagination, and shared design tokens. The archive's filtering and pagination
+require JavaScript; without it, all posts remain visible.
 
 - To include external Markdown, place a standalone link such as
   `[Document](https://raw.githubusercontent.com/user/repo/main/document.md "embed")`

@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import ArchiveFilters from '../components/ArchiveFilters.astro';
+import ArchivePagination from '../components/ArchivePagination';
+import { Tag } from '@epicgames/eds-react/Tag';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { categoryColor, dateParts, formattedDate, postDate, postUrl } from '../lib/posts';
 import { siteConfig } from '../lib/site-config';
@@ -27,21 +29,19 @@ const posts = (await getCollection('posts')).sort(
 						<span class="archive-card-title">{post.data.title}</span>
 						{post.data.categories.length > 0 && (
 							<span class="archive-card-categories">
-								{post.data.categories.map((category) => <span class:list={['archive-category', `archive-color-${categoryColor([category])}`]}>{category}</span>)}
+								{post.data.categories.map((category) => <Tag as="span" label={category} className={`archive-category archive-color-${categoryColor([category])}`} />)}
 							</span>
 						)}
 						{post.data.tags.length > 0 && (
-							<span class="archive-card-tags">{post.data.tags.map((tag) => <span>#{tag}</span>)}</span>
+							<span class="archive-card-tags">{post.data.tags.map((tag) => <Tag as="span" label={`#${tag}`} className="archive-tag" />)}</span>
 						)}
 					</a>
 				</li>
 			))}
 		</ul>
-		<nav class="archive-pagination" data-archive-pagination aria-label="Archive pagination" hidden>
-			<button type="button" data-archive-previous>← Newer</button>
-			<span data-archive-page role="status"></span>
-			<button type="button" data-archive-next>Older →</button>
-		</nav>
+		<div class="archive-pagination" data-archive-pagination data-page="1" data-count="1" hidden>
+			<ArchivePagination client:load />
+		</div>
 	</article>
 	<section class="archive-reader" id="archive-reader" aria-label="記事プレビュー" data-archive-reader hidden>
 		<div class="archive-reader-toolbar">

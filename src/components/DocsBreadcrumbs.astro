@@ -1,5 +1,6 @@
 ---
 import { docUrl, type Doc } from '../lib/docs';
+import EDSBreadcrumbs from './EDSBreadcrumbs';
 
 interface Props {
 	doc: Doc;
@@ -9,12 +10,6 @@ interface Props {
 const { doc, category } = Astro.props;
 ---
 
-<nav class="docs-breadcrumbs" aria-label="Breadcrumb">
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><a href="/documents/">development</a></li>
-		{category && category.id !== doc.id && (
-			<li class="breadcrumb-item"><a href={docUrl(category)}>{category.data.title}</a></li>
-		)}
-		<li class="breadcrumb-item active" aria-current="page">{doc.data.title}</li>
-	</ol>
-</nav>
+<EDSBreadcrumbs title={doc.data.title} category={category && category.id !== doc.id
+	? { title: category.data.title, url: docUrl(category) }
+	: undefined} />
