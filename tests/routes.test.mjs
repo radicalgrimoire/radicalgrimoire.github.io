@@ -72,13 +72,15 @@ test('the removed mail test form has no generated route', () => {
 	assert.equal(existsSync(join('dist', 'test', 'mail', 'index.html')), false);
 });
 
-test('EDS lab is listed and renders its static and interactive samples only on its own page', () => {
+test('EDS lab links to five category pages with their samples', () => {
 	assert.ok(page('/test/').includes('href="/test/eds-lab/"'));
-	const html = page('/test/eds-lab/');
-	for (const section of ['eds-display', 'eds-input', 'eds-navigation', 'eds-foundations']) {
-		assert.ok(html.includes(`href="#${section}"`), section);
-		assert.ok(html.includes(`id="${section}"`), section);
+	const index = page('/test/eds-lab/');
+	for (const section of ['display', 'input', 'navigation', 'foundations', 'overlay']) {
+		assert.ok(index.includes(`href="/test/eds-lab-${section}/"`), section);
+		assert.ok(page(`/test/eds-lab-${section}/`).includes(`id="eds-${section}"`), section);
+		assert.ok(page(`/test/eds-lab-${section}/`).includes('href="/test/eds-lab/"'), section);
 	}
+	const html = page('/test/eds-lab-foundations/');
 	for (const icon of [
 		'HouseIcon', 'HouseFilledIcon', 'TalkBubbleIcon', 'TalkBubbleDotsIcon',
 		'FolderClosedIcon', 'FolderOpenIcon', 'CalendarIcon', 'CalendarCheckIcon',
@@ -86,20 +88,50 @@ test('EDS lab is listed and renders its static and interactive samples only on i
 	]) {
 		assert.ok(html.includes(`>${icon}</span>`), icon);
 	}
-	assert.match(html, /<astro-island[^>]*client="visible"[^>]*>/);
-	assert.ok(html.includes('入力・操作のサンプルを試すには JavaScript が必要です。'));
+	for (const section of ['input', 'navigation', 'overlay']) {
+		const interactive = page(`/test/eds-lab-${section}/`);
+		assert.match(interactive, /<astro-island[^>]*client="visible"[^>]*>/);
+		assert.ok(interactive.includes('操作のサンプルを試すには JavaScript が必要です。'));
+	}
 	assert.doesNotMatch(page('/test/github-alert-blocks/'), /id="eds-display"/);
 });
 
-test('EDS icon gallery is linked and renders the selected icons without JavaScript', () => {
+test('EDS foundations page lists every low-density token', () => {
+	const css = readFileSync(join('node_modules', '@epicgames', 'eds-tokens', 'dist', 'low-density', 'tokens.css'), 'utf8');
+	const expected = [...css.matchAll(/^\s*--([\w-]+):\s*([^;]+);/gm)].map((match) => match[1]).sort();
+	const html = page('/test/eds-lab-foundations/');
+	const shown = [...html.matchAll(/data-eds-token="([^"]+)"/g)].map((match) => match[1]).sort();
+	assert.ok(expected.length > 0);
+	assert.deepEqual(shown, expected);
+});
+
+test('EDS lab shows a sample for every public component family', () => {
+	const declaration = readFileSync(join('node_modules', '@epicgames', 'eds-react', 'dist', 'index.d.ts'), 'utf8');
+	const families = [...declaration.matchAll(/^export \* from "\.\/([^"]+)";/gm)]
+		.map((match) => match[1].split('/')[0])
+		.filter((name) => !['icons', 'theme', 'utils'].includes(name));
+	families.push('Text', 'Box', 'VisuallyHidden', 'BaseButton', 'BaseComboBox', 'BaseTable');
+	const headings = ['display', 'input', 'navigation', 'foundations', 'overlay']
+		.flatMap((section) => [...page(`/test/eds-lab-${section}/`).matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]));
+	const missing = families.filter((family) => !headings.some((heading) => new RegExp(`\\b${family}\\b`).test(heading)));
+	assert.deepEqual(missing, [], 'Missing samples for public component families');
+});
+
+test('EDS icon gallery is linked and renders every icon without JavaScript', () => {
 	assert.ok(page('/test/').includes('href="/test/eds-icons/"'));
 	assert.ok(page('/test/eds-lab/').includes('href="/test/eds-icons/"'));
 	const html = page('/test/eds-icons/');
 	const items = [...html.matchAll(/<li class="eds-icons-item" data-eds-icon-name="([^"]+)">([\s\S]*?)<\/li>/g)];
-	assert.equal(items.length, 102);
-	assert.equal(new Set(items.map((item) => item[1])).size, items.length);
+	const expected = readdirSync(join('node_modules', '@epicgames', 'eds-react', 'dist', 'icons'))
+		.filter((name) => name.endsWith('Icon.js'))
+		.map((name) => name.slice(0, -3))
+		.sort();
+	assert.ok(expected.length > 0);
+	assert.deepEqual(items.map((item) => item[1]).sort(), expected);
 	for (const [_, name, content] of items) {
 		assert.ok(content.includes('<svg'), name);
+		assert.ok(content.includes('<details class="eds-icons-card" name="eds-icons">'), name);
+		assert.ok(content.includes(`<summary title="${name}" aria-label="${name}">`), name);
 		assert.ok(content.includes(`>${name}</span>`), name);
 	}
 	for (const name of [
@@ -111,7 +143,7 @@ test('EDS icon gallery is linked and renders the selected icons without JavaScri
 	}
 	assert.match(html, /data-eds-icon-search hidden/);
 	assert.match(html, /for="eds-icon-query"/);
-	assert.match(html, /data-eds-icon-count>102件/);
+	assert.ok(html.includes(`data-eds-icon-count>${expected.length}件`));
 });
 
 test('category indexes are listed alphabetically and keep their index layout', () => {

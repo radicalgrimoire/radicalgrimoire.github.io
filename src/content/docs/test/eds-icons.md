@@ -2,5 +2,5 @@
 title: "Epic Design System Icons"
 order: 997
 categories: [test]
-description: "Epic Design System の主要なアイコンを探せる一覧"
+description: "Epic Design System のアイコンを探せる一覧"
 ---

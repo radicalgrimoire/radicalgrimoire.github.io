@@ -45,6 +45,17 @@
   gap: .75rem;
 }
 
+.eds-lab-variant {
+  display: grid;
+  justify-items: start;
+  gap: .25rem;
+}
+
+.eds-lab-overflow {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .eds-lab-icon-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -96,6 +107,11 @@ body:has(.eds-lab) .react-aria-Calendar tr:nth-child(odd) td {
 
 .eds-lab .eds-lab-sample nav {
   margin: 0;
+}
+
+.eds-lab .eds-lab-dual-parent a {
+  margin: 0;
+  text-decoration: none;
 }
 
 .eds-lab .eds-lab-sample ul,
@@ -213,4 +229,53 @@ body:has(.eds-lab) [data-trigger="DatePicker"] th {
 
 .eds-lab code {
   overflow-wrap: anywhere;
+}
+
+.eds-lab .eds-lab-token-group {
+  margin-block: 1.5rem;
+}
+
+.eds-lab .eds-lab-tokens {
+  display: grid;
+  gap: .5rem;
+  margin: .75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eds-lab .eds-lab-tokens li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.eds-lab-token-preview {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #71859b;
+  border-radius: .25rem;
+}
+
+.eds-lab-card-image {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #405165, #202c38);
+}
+
+.eds-lab-base-button {
+  padding: .5rem .75rem;
+  color: var(--color-foreground-primary);
+  background: #303e4d;
+  border: 1px solid #71859b;
+  border-radius: .25rem;
+  cursor: pointer;
+}
+
+.eds-lab-base-button:focus-visible {
+  outline: 2px solid var(--color-border-focus-default);
+  outline-offset: 2px;
 }

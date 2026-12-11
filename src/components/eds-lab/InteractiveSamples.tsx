@@ -50,25 +50,27 @@ function Sample({ name, children }: { name: string; children: ReactNode }) {
 
 function SnackbarSample() {
 	const snackbar = useSnackbar();
-	return <Button variant="outline" onClick={() => snackbar.success({ message: 'サンプルの通知です。', closeLabel: '閉じる' })}>通知を表示</Button>;
+	return <div className="eds-lab-row">{(['neutral', 'success', 'warning', 'critical'] as const).map((status) => <Button key={status} variant="outline" onClick={() => snackbar[status]({ message: `${status} の通知です。`, closeLabel: '閉じる' })}>{status}</Button>)}</div>;
 }
 
-export default function InteractiveSamples() {
+export default function InteractiveSamples({ section }: { section: 'input' | 'navigation' | 'overlay' }) {
 	const [date, setDate] = useState<string | null>('2026-12-10');
 	const [page, setPage] = useState(1);
 	const [modalOpen, setModalOpen] = useState(false);
+	const [modalWidth, setModalWidth] = useState<240 | 320 | 480 | 640 | 800>(480);
+	const [modalPosition, setModalPosition] = useState<'center' | 'side'>('center');
 	const [chips, setChips] = useState(['Astro', 'React', 'EDS']);
 	const [menuAction, setMenuAction] = useState('');
 
 	return (
 		<>
-			<section id="eds-input">
+			{section === 'input' && <section id="eds-input">
 				<h2>入力・操作</h2>
 				<div className="eds-lab-grid">
 					<Sample name="TextField / SearchInput">
 						<div className="eds-lab-column"><TextField label="名前" placeholder="入力してください" /><TextField label="メモ" multiline helperText="複数行の入力" /><SearchInput label="検索" /></div>
 					</Sample>
-					<Sample name="Checkbox / Switch / Radio">
+					<Sample name="Checkbox / Switch / RadioGroup / Radio">
 						<div className="eds-lab-column"><Checkbox label="チェックボックス" defaultChecked /><Checkbox label="無効" disabled /><Switch label="切り替え" /><RadioGroup label="表示方法" defaultValue="list"><Radio label="リスト" value="list" /><Radio label="カード" value="card" /></RadioGroup></div>
 					</Sample>
 					<Sample name="Select / ComboBox / ComboboxAsync / InlineSelect">
@@ -103,9 +105,9 @@ export default function InteractiveSamples() {
 						<CodeSnippet copyLabel="コピー" copiedLabel="コピーしました">{'const greeting = "Hello, EDS!";'}</CodeSnippet>
 					</Sample>
 				</div>
-			</section>
-			<section id="eds-navigation">
-				<h2>ナビゲーション・オーバーレイ</h2>
+			</section>}
+			{section === 'navigation' && <section id="eds-navigation">
+				<h2>ナビゲーション</h2>
 				<div className="eds-lab-grid">
 					<Sample name="Accordion / AccordionAdvanced / AccordionGroup">
 						<AccordionGroup>
@@ -122,31 +124,41 @@ export default function InteractiveSamples() {
 					<Sample name="Pagination">
 						<Pagination aria-label="サンプルのページ送り" count={5} page={page} onChange={setPage} prevPageLabel="前へ" nextPageLabel="次へ" goToPageLabel="ページ" />
 					</Sample>
+					<Sample name="SideNav">
+						<SideNavRoot aria-label="サンプルのナビゲーション"><SideNavHeading label="サンプル" headerAs="h4" /><SideNavLink href="/test/eds-lab-display/">表示</SideNavLink><SideNavLink href="/test/eds-lab-input/">入力</SideNavLink></SideNavRoot>
+					</Sample>
+				</div>
+			</section>}
+			{section === 'overlay' && <section id="eds-overlay">
+				<h2>オーバーレイ</h2>
+				<div className="eds-lab-grid">
 					<Sample name="Menu">
-						<Menu trigger={<Button variant="outline">メニューを開く</Button>} onAction={(id) => setMenuAction(String(id))}>
-							<MenuSection><MenuItem id="copy">コピー</MenuItem><MenuItem id="share">共有</MenuItem></MenuSection>
-						</Menu>
+						<div className="eds-lab-column">
+							<div><Menu trigger={<Button variant="outline">メニューを開く</Button>} onAction={(id) => setMenuAction(String(id))}>
+								<MenuSection><MenuItem id="copy">コピー</MenuItem><MenuItem id="share">共有</MenuItem></MenuSection>
+							</Menu></div>
+							<div className="eds-lab-row">{(['sm', 'md', 'lg'] as const).map((size) => <Menu key={size} size={size} trigger={<Button variant="outline">{size}</Button>}><MenuSection><MenuItem id="first">項目 1</MenuItem><MenuItem id="second">項目 2</MenuItem></MenuSection></Menu>)}</div>
+							<div className="eds-lab-row">{(['single', 'multiple'] as const).map((selectionMode) => <Menu key={selectionMode} selectionMode={selectionMode} trigger={<Button variant="outline">{selectionMode}</Button>}><MenuSection><MenuItem id="first">項目 1</MenuItem><MenuItem id="second">項目 2</MenuItem></MenuSection></Menu>)}</div>
+						</div>
 						{menuAction && <p role="status">選択: {menuAction}</p>}
 					</Sample>
 					<Sample name="Modal">
-						<Button variant="outline" onClick={() => setModalOpen(true)}>モーダルを開く</Button>
-						<Modal isOpen={modalOpen} onOpenChange={setModalOpen} containerProps={{ className: 'eds-lab-modal' }}>
-							<ModalHeader title="モーダル" closeLabel="閉じる" />
+						<div className="eds-lab-row">{([240, 320, 480, 640, 800] as const).map((width) => <Button key={width} variant="outline" onClick={() => { setModalWidth(width); setModalPosition('center'); setModalOpen(true); }}>{width}</Button>)}
+							<Button variant="outline" onClick={() => { setModalWidth(320); setModalPosition('side'); setModalOpen(true); }}>side</Button></div>
+						<Modal isOpen={modalOpen} onOpenChange={setModalOpen} width={modalWidth} position={modalPosition} containerProps={{ className: 'eds-lab-modal' }}>
+							<ModalHeader title={`モーダル ${modalPosition} ${modalWidth}`} closeLabel="閉じる" />
 							<ModalContent>これは操作を試すためのサンプルです。</ModalContent>
 							<ModalFooter closeButton={<Button variant="outline" onClick={() => setModalOpen(false)}>閉じる</Button>} />
 						</Modal>
 					</Sample>
 					<Sample name="Tooltip">
-						<Tooltip label="補足情報"><Button variant="outline">ポイントする</Button></Tooltip>
+						<div className="eds-lab-row">{(['top', 'right', 'bottom', 'left'] as const).map((side) => <Tooltip key={side} side={side} label={`${side} の補足情報`}><Button variant="outline">{side}</Button></Tooltip>)}</div>
 					</Sample>
 					<Sample name="Snackbar">
 						<SnackbarProvider><SnackbarSample /></SnackbarProvider>
 					</Sample>
-					<Sample name="SideNav">
-						<SideNavRoot aria-label="サンプルのナビゲーション"><SideNavHeading label="サンプル" headerAs="h4" /><SideNavLink href="#eds-display">表示</SideNavLink><SideNavLink href="#eds-input">入力</SideNavLink></SideNavRoot>
-					</Sample>
 				</div>
-			</section>
+			</section>}
 		</>
 	);
 }

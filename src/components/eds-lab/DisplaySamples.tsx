@@ -43,10 +43,10 @@ function Sample({ name, children }: { name: string; children: ReactNode }) {
 	return <div className="eds-lab-sample"><h3>{name}</h3>{children}</div>;
 }
 
-export default function DisplaySamples() {
+export default function DisplaySamples({ section }: { section: 'display' | 'foundations' }) {
 	return (
 		<>
-			<section id="eds-display">
+			{section === 'display' && <section id="eds-display">
 				<h2>表示・フィードバック</h2>
 				<div className="eds-lab-grid">
 					<Sample name="Button">
@@ -82,8 +82,8 @@ export default function DisplaySamples() {
 						<Stepper aria-label="手順" currentStep={1} steps={['準備', '確認', '完了']} layout="vertical" />
 					</Sample>
 					<Sample name="Breadcrumbs / Link">
-						<Breadcrumbs aria-label="サンプルのパンくず"><BreadcrumbItem href="#eds-display">一覧</BreadcrumbItem><BreadcrumbItem as="span" aria-current="page">現在地</BreadcrumbItem></Breadcrumbs>
-						<Link href="#eds-foundations">トークンへ</Link>
+						<Breadcrumbs aria-label="サンプルのパンくず"><BreadcrumbItem href="/test/eds-lab/">一覧</BreadcrumbItem><BreadcrumbItem as="span" aria-current="page">現在地</BreadcrumbItem></Breadcrumbs>
+						<Link href="/test/eds-lab-foundations/">トークンへ</Link>
 					</Sample>
 					<Sample name="Stack / Divider">
 						<Stack gap={8}><span>上の要素</span><Divider /><span>下の要素</span></Stack>
@@ -95,8 +95,8 @@ export default function DisplaySamples() {
 						<IconIllustration icon={<StarIcon />} />
 					</Sample>
 				</div>
-			</section>
-			<section id="eds-foundations">
+			</section>}
+			{section === 'foundations' && <section id="eds-foundations">
 				<h2>トークン・アイコン</h2>
 				<div className="eds-lab-grid">
 					<Sample name="Color tokens">
@@ -128,7 +128,7 @@ export default function DisplaySamples() {
 						</div>
 					</Sample>
 				</div>
-			</section>
+			</section>}
 		</>
 	);
 }

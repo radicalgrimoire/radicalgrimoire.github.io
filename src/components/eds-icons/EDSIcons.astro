@@ -4,7 +4,7 @@ import './eds-icons.css';
 ---
 
 <div class="eds-icons" data-eds-icon-gallery>
-	<p>Epic Design System の主要なアイコンを表示しています。</p>
+	<p>アイコンにカーソルを合わせるか、選択すると名前を確認できます。</p>
 	<search class="eds-icons-search" data-eds-icon-search hidden>
 		<label for="eds-icon-query">アイコン名で検索</label>
 		<input id="eds-icon-query" type="search" placeholder="House、Calendar など" autocomplete="off" data-eds-icon-query />
@@ -12,5 +12,6 @@ import './eds-icons.css';
 	<p class="eds-icons-count" role="status" aria-live="polite" data-eds-icon-count>{iconCount}件</p>
 	<p data-eds-icon-empty hidden>該当するアイコンはありません。</p>
 	<IconGallery />
+	<span class="eds-icons-tooltip" data-eds-icon-tooltip aria-hidden="true" hidden></span>
 </div>
 <script is:inline defer src="/scripts/eds-icon-search.js"></script>

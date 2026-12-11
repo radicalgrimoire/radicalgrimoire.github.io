@@ -29,6 +29,14 @@ const order = doc.data.order;
 const previous = order === undefined ? undefined : siblings.filter((entry) => entry.data.order !== undefined && entry.data.order < order).at(-1);
 const next = order === undefined ? undefined : siblings.find((entry) => entry.data.order !== undefined && entry.data.order > order);
 const { Content } = await render(doc);
+const edsLabSections: Record<string, 'display' | 'input' | 'navigation' | 'foundations' | 'overlay' | undefined> = {
+	'test/eds-lab-display': 'display',
+	'test/eds-lab-input': 'input',
+	'test/eds-lab-navigation': 'navigation',
+	'test/eds-lab-foundations': 'foundations',
+	'test/eds-lab-overlay': 'overlay',
+};
+const edsLabSection = edsLabSections[doc.id];
 ---
 
 <BaseLayout title={`${doc.data.title} | ${siteConfig.title}`}>
@@ -73,6 +81,7 @@ const { Content } = await render(doc);
 			<div class="post-content">
 				<Content />
 				{doc.id === 'test/eds-lab' && <EDSLab />}
+				{edsLabSection && <EDSLab section={edsLabSection} />}
 				{doc.id === 'test/eds-icons' && <EDSIcons />}
 			</div>
 			{(hasContentImages(doc.body) || hasContentImages(doc.rendered?.html)) && <ImageLightbox client:idle />}

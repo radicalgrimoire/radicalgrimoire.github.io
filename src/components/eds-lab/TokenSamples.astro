@@ -1,0 +1,28 @@
+---
+import tokenCss from '@epicgames/eds-tokens/low-density/tokens.css?raw';
+
+const tokens = Array.from(tokenCss.matchAll(/^\s*--([\w-]+):\s*([^;]+);/gm), ([, name, value]) => ({ name, value }));
+if (tokens.length === 0) throw new Error('EDS design tokens could not be loaded');
+const groups = Map.groupBy(tokens, (token) => token.name.split('-')[0]);
+---
+
+<section id="eds-token-list">
+	<h2>デザイントークン</h2>
+	<p>Low density のトークン {tokens.length} 種類</p>
+	{Array.from(groups, ([group, items]) => (
+		<section class="eds-lab-token-group">
+			<h3>{group} <small>({items.length})</small></h3>
+			<details>
+				<summary>トークンを表示</summary>
+				<ul class="eds-lab-tokens">
+					{items.map(({ name, value }) => (
+						<li data-eds-token={name}>
+							{(name.startsWith('color-') || name.startsWith('gradient-')) && <span class="eds-lab-token-preview" style={`background: var(--${name})`} aria-hidden="true"></span>}
+							<code>--{name}</code><span>{value}</span>
+						</li>
+					))}
+				</ul>
+			</details>
+		</section>
+	))}
+</section>
