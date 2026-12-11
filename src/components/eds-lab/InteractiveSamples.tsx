@@ -73,10 +73,10 @@ export default function InteractiveSamples() {
 					</Sample>
 					<Sample name="Select / ComboBox / ComboboxAsync / InlineSelect">
 						<div className="eds-lab-column">
-							<Select label="選択" options={options} />
-							<ComboBox label="検索して選択" options={options} />
-							<ComboboxAsync label="非同期検索" loadOptions={async (query) => options.filter((option) => option.label.includes(query))} loadingLabel="読み込み中" />
-							<InlineSelect aria-label="インライン選択" options={options} defaultValue={options[0]} />
+							<Select label="選択" options={options} menuProps={{ className: 'eds-lab-select-menu' }} />
+							<ComboBox label="検索して選択" options={options} menuProps={{ className: 'eds-lab-select-menu' }} />
+							<ComboboxAsync label="非同期検索" loadOptions={async (query) => options.filter((option) => option.label.includes(query))} loadingLabel="読み込み中" menuProps={{ className: 'eds-lab-select-menu' }} />
+							<InlineSelect aria-label="インライン選択" options={options} defaultValue={options[0]} menuProps={{ className: 'eds-lab-select-menu' }} />
 						</div>
 					</Sample>
 					<Sample name="DateField / DateTimeField / TimeField">

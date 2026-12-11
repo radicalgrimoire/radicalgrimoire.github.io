@@ -60,6 +60,40 @@
   font-size: .875rem;
 }
 
+div.eds-lab-select-menu[role="listbox"] {
+  background: #303e4d;
+  border: 1px solid #71859b;
+}
+
+body:has(.eds-lab) .react-aria-Calendar > table {
+  display: table;
+  margin-inline: auto;
+  max-width: none;
+  overflow: visible;
+  box-shadow: none;
+}
+
+body:has(.eds-lab) .react-aria-Calendar th,
+body:has(.eds-lab) .react-aria-Calendar td {
+  box-shadow: none;
+}
+
+body:has(.eds-lab) .react-aria-Calendar th {
+  text-align: center;
+}
+
+body:has(.eds-lab) .react-aria-Calendar tr:hover,
+body:has(.eds-lab) .react-aria-Calendar tr:nth-child(odd) td {
+  background: transparent;
+}
+
+@media (max-width: 360px) {
+  body:has(.eds-lab) [role="dialog"]:has(> .react-aria-Calendar) {
+    width: 280px;
+    padding: .5rem;
+  }
+}
+
 .eds-lab .eds-lab-sample nav {
   margin: 0;
 }
