@@ -45,6 +45,21 @@
   gap: .75rem;
 }
 
+.eds-lab-icon-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin-top: .5rem;
+}
+
+.eds-lab-icon-option {
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+
 .eds-lab .eds-lab-sample nav {
   margin: 0;
 }
@@ -56,6 +71,75 @@
 
 .eds-lab .eds-lab-sample li {
   margin-block: 0;
+}
+
+.eds-lab-sample > table[role="treegrid"] {
+  display: table;
+  width: 100%;
+  overflow: visible;
+  border-collapse: separate;
+  border-spacing: 0 var(--eds3-size-dimension-2);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.eds-lab-sample > table[role="treegrid"] :is(th, td) {
+  box-shadow: none;
+}
+
+.eds-lab-sample > table[role="treegrid"] th {
+  padding: 0 var(--eds3-table-paddingStartEnd-cell);
+}
+
+.eds-lab-sample > table[role="treegrid"] tr:hover {
+  background: transparent;
+}
+
+.eds-lab-sample > table[role="treegrid"] tbody tr:nth-child(odd):not([aria-selected]) td {
+  background: var(--eds3-color-background-fill-faint);
+}
+
+/* EDS resets may load after the field styles in production. */
+.eds-lab.eds-lab :where(
+  label:has(input:not([type]), textarea),
+  [role="group"]:has(button[aria-haspopup="dialog"]),
+  label + [data-open],
+  input[type="search"]
+) {
+  border-style: solid;
+  border-width: var(--eds3-size-borderWidth-ui-sm);
+  border-color: var(--eds3-color-border-strong-default);
+  background-color: var(--eds3-color-background-fill-input);
+}
+
+/* DateField renders its calendar in a body-level portal. */
+body:has(.eds-lab) [data-trigger="DatePicker"] table[role="grid"] {
+  display: table;
+  max-width: none;
+  overflow: visible;
+  border-collapse: separate;
+  border-spacing: var(--eds3-size-dimension-4);
+  box-shadow: none;
+}
+
+body:has(.eds-lab) [data-trigger="DatePicker"] [role="dialog"] {
+  padding: var(--eds3-selection-padding-rectangle-xl);
+}
+
+body:has(.eds-lab) [data-trigger="DatePicker"] :is(tr, th, td) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body:has(.eds-lab) [data-trigger="DatePicker"] th {
+  text-align: center;
+}
+
+@media (max-width: 22.5rem) {
+  body:has(.eds-lab) [data-trigger="DatePicker"] {
+    --eds3-action-area-4xl: calc((100vw - 5rem) / 7);
+  }
 }
 
 .eds-lab-swatch {

@@ -79,9 +79,39 @@ test('EDS lab is listed and renders its static and interactive samples only on i
 		assert.ok(html.includes(`href="#${section}"`), section);
 		assert.ok(html.includes(`id="${section}"`), section);
 	}
+	for (const icon of [
+		'HouseIcon', 'HouseFilledIcon', 'TalkBubbleIcon', 'TalkBubbleDotsIcon',
+		'FolderClosedIcon', 'FolderOpenIcon', 'CalendarIcon', 'CalendarCheckIcon',
+		'FileLinesIcon', 'FileIcon',
+	]) {
+		assert.ok(html.includes(`>${icon}</span>`), icon);
+	}
 	assert.match(html, /<astro-island[^>]*client="visible"[^>]*>/);
 	assert.ok(html.includes('入力・操作のサンプルを試すには JavaScript が必要です。'));
 	assert.doesNotMatch(page('/test/github-alert-blocks/'), /id="eds-display"/);
+});
+
+test('EDS icon gallery is linked and renders the selected icons without JavaScript', () => {
+	assert.ok(page('/test/').includes('href="/test/eds-icons/"'));
+	assert.ok(page('/test/eds-lab/').includes('href="/test/eds-icons/"'));
+	const html = page('/test/eds-icons/');
+	const items = [...html.matchAll(/<li class="eds-icons-item" data-eds-icon-name="([^"]+)">([\s\S]*?)<\/li>/g)];
+	assert.equal(items.length, 102);
+	assert.equal(new Set(items.map((item) => item[1])).size, items.length);
+	for (const [_, name, content] of items) {
+		assert.ok(content.includes('<svg'), name);
+		assert.ok(content.includes(`>${name}</span>`), name);
+	}
+	for (const name of [
+		'HouseIcon', 'HouseFilledIcon', 'TalkBubbleIcon', 'TalkBubbleDotsIcon',
+		'FolderClosedIcon', 'FolderOpenIcon', 'CalendarIcon', 'CalendarCheckIcon',
+		'FileLinesIcon', 'FileIcon',
+	]) {
+		assert.ok(items.some((item) => item[1] === name), name);
+	}
+	assert.match(html, /data-eds-icon-search hidden/);
+	assert.match(html, /for="eds-icon-query"/);
+	assert.match(html, /data-eds-icon-count>102件/);
 });
 
 test('category indexes are listed alphabetically and keep their index layout', () => {

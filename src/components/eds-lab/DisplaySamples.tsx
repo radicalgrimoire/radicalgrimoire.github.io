@@ -17,9 +17,27 @@ import { Stepper } from '@epicgames/eds-react/Stepper';
 import { Table, TableBody, TableCell, TableColumn, TableHead, TableRow } from '@epicgames/eds-react/Table';
 import { Tag } from '@epicgames/eds-react/Tag';
 import { Text } from '@epicgames/eds-react/Text';
+import CalendarCheckIcon from '@epicgames/eds-react/icons/CalendarCheckIcon';
+import CalendarIcon from '@epicgames/eds-react/icons/CalendarIcon';
 import CheckIcon from '@epicgames/eds-react/icons/CheckIcon';
+import FileIcon from '@epicgames/eds-react/icons/FileIcon';
+import FileLinesIcon from '@epicgames/eds-react/icons/FileLinesIcon';
+import FolderClosedIcon from '@epicgames/eds-react/icons/FolderClosedIcon';
+import FolderOpenIcon from '@epicgames/eds-react/icons/FolderOpenIcon';
+import HouseFilledIcon from '@epicgames/eds-react/icons/HouseFilledIcon';
+import HouseIcon from '@epicgames/eds-react/icons/HouseIcon';
 import MagnifierIcon from '@epicgames/eds-react/icons/MagnifierIcon';
 import StarIcon from '@epicgames/eds-react/icons/StarIcon';
+import TalkBubbleDotsIcon from '@epicgames/eds-react/icons/TalkBubbleDotsIcon';
+import TalkBubbleIcon from '@epicgames/eds-react/icons/TalkBubbleIcon';
+
+const iconAlternatives = [
+	{ label: 'Home', icons: [{ name: 'HouseIcon', Icon: HouseIcon }, { name: 'HouseFilledIcon', Icon: HouseFilledIcon }] },
+	{ label: 'discover', icons: [{ name: 'TalkBubbleIcon', Icon: TalkBubbleIcon }, { name: 'TalkBubbleDotsIcon', Icon: TalkBubbleDotsIcon }] },
+	{ label: 'development', icons: [{ name: 'FolderClosedIcon', Icon: FolderClosedIcon }, { name: 'FolderOpenIcon', Icon: FolderOpenIcon }] },
+	{ label: 'Giants Calendar', icons: [{ name: 'CalendarIcon', Icon: CalendarIcon }, { name: 'CalendarCheckIcon', Icon: CalendarCheckIcon }] },
+	{ label: 'About', icons: [{ name: 'FileLinesIcon', Icon: FileLinesIcon }, { name: 'FileIcon', Icon: FileIcon }] },
+];
 
 function Sample({ name, children }: { name: string; children: ReactNode }) {
 	return <div className="eds-lab-sample"><h3>{name}</h3>{children}</div>;
@@ -92,7 +110,22 @@ export default function DisplaySamples() {
 						<div className="eds-lab-column">{[4, 8, 16, 24, 32].map((size) => <div className="eds-lab-spacing" key={size}><code>--size-dimension-{size}</code><span style={{ width: `var(--size-dimension-${size})` }} /></div>)}</div>
 					</Sample>
 					<Sample name="Icons">
-						<div className="eds-lab-row"><CheckIcon aria-label="Check" /><MagnifierIcon aria-label="Search" /><StarIcon aria-label="Star" /></div>
+						<div className="eds-lab-column">
+							<div className="eds-lab-row"><CheckIcon aria-label="Check" /><MagnifierIcon aria-label="Search" /><StarIcon aria-label="Star" /></div>
+							{iconAlternatives.map(({ label, icons }) => (
+								<div key={label}>
+									<strong>{label}</strong>
+									<div className="eds-lab-icon-pair">
+										{icons.map(({ name, Icon }) => (
+											<div className="eds-lab-icon-option" key={name}>
+												<Icon size={32} aria-hidden="true" />
+												<span>{name}</span>
+											</div>
+										))}
+									</div>
+								</div>
+							))}
+						</div>
 					</Sample>
 				</div>
 			</section>
