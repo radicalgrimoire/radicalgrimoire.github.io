@@ -32,7 +32,7 @@
     "@epicgames/eds-react": "^3.13.0",
     "@epicgames/eds-tokens": "^2.3.0",
     "@stylexjs/stylex": "^0.19.1",
-    "astro": "^7.4.10",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
