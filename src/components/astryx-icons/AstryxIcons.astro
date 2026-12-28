@@ -1,0 +1,18 @@
+---
+import IconGallery, { iconCount } from './IconGallery';
+import '../eds-icons/eds-icons.css';
+---
+
+<div class="eds-icons" data-eds-icon-gallery>
+	<p>Astryxの組み込みアイコンを表示しています。テーマによって形が変わる場合があります。</p>
+	<p>アイコンにカーソルを合わせるか、選択すると名前を確認できます。</p>
+	<search class="eds-icons-search" data-eds-icon-search hidden>
+		<label for="astryx-icon-query">アイコン名で検索</label>
+		<input id="astryx-icon-query" type="search" placeholder="close、calendar など" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-eds-icon-query />
+	</search>
+	<p class="eds-icons-count" role="status" aria-live="polite" data-eds-icon-count>{iconCount}件</p>
+	<p data-eds-icon-empty hidden>該当するアイコンはありません。</p>
+	<IconGallery />
+	<span class="eds-icons-tooltip" data-eds-icon-tooltip aria-hidden="true" hidden></span>
+</div>
+<script is:inline defer src="/scripts/eds-icon-search.js"></script>

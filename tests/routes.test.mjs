@@ -4,6 +4,7 @@ import { join, relative, sep } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { postPath } from './post-paths.mjs';
+import { defaultIcons as astryxDefaultIcons } from '../node_modules/@astryxdesign/core/dist/Icon/defaultIcons.js';
 
 const inventory = JSON.parse(readFileSync('tests/fixtures/legacy-urls.json', 'utf8'));
 
@@ -143,6 +144,24 @@ test('EDS icon gallery is linked and renders every icon without JavaScript', () 
 	}
 	assert.match(html, /data-eds-icon-search hidden/);
 	assert.match(html, /for="eds-icon-query"/);
+	assert.ok(html.includes(`data-eds-icon-count>${expected.length}件`));
+});
+
+test('Astryx icon gallery is linked and renders every built-in icon without JavaScript', () => {
+	assert.ok(page('/test/').includes('href="/test/astryx-icons/"'));
+	assert.ok(page('/test/astryx-ui-lab/').includes('href="/test/astryx-icons/"'));
+	const html = page('/test/astryx-icons/');
+	const items = [...html.matchAll(/<li class="eds-icons-item" data-eds-icon-name="([^"]+)">([\s\S]*?)<\/li>/g)];
+	const expected = Object.keys(astryxDefaultIcons).sort();
+	assert.ok(expected.length > 0);
+	assert.deepEqual(items.map((item) => item[1]).sort(), expected);
+	for (const [_, name, content] of items) {
+		assert.ok(content.includes('<svg'), name);
+		assert.ok(content.includes(`<summary title="${name}" aria-label="${name}"`), name);
+		assert.ok(content.includes(`>${name}</span>`), name);
+	}
+	assert.match(html, /data-eds-icon-search hidden/);
+	assert.match(html, /for="astryx-icon-query"/);
 	assert.ok(html.includes(`data-eds-icon-count>${expected.length}件`));
 });
 
