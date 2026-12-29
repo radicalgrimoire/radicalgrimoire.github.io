@@ -165,6 +165,8 @@ body:has(.eds-lab) .react-aria-Calendar tr:nth-child(odd) td {
 /* DateField renders its calendar in a body-level portal. */
 body:has(.eds-lab) [data-trigger="DatePicker"] table[role="grid"] {
   display: table;
+  margin-inline: calc(-1 * var(--eds3-size-dimension-4));
+  padding-block-end: 0;
   max-width: none;
   overflow: visible;
   border-collapse: separate;
@@ -189,6 +191,10 @@ body:has(.eds-lab) [data-trigger="DatePicker"] th {
 @media (max-width: 22.5rem) {
   body:has(.eds-lab) [data-trigger="DatePicker"] {
     --eds3-action-area-4xl: calc((100vw - 5rem) / 7);
+  }
+
+  body:has(.eds-lab) [data-trigger="DatePicker"] [role="dialog"] {
+    width: calc(7 * var(--eds3-action-area-4xl) + 6 * var(--eds3-size-dimension-4));
   }
 }
 
